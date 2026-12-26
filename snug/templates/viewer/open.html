@@ -5,7 +5,7 @@
 <div class="gate-grid">
   <div class="gate">
     {% include "viewer/_shared.html" %}
-    <p class="lede">This link is for you alone.</p>
+    <p class="lede">{% if link.open_access %}Anyone with this link can open it. No email address is needed.{% else %}This link is for you alone.{% endif %}</p>
     <form class="form" method="post" action="{% url 'viewer:open' token=token %}">
       {% csrf_token %}
       {% if error %}<div class="field"><div class="error" role="alert">{% icon "warning-circle" %}{{ error }}</div></div>{% endif %}

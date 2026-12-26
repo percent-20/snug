@@ -123,6 +123,9 @@ class Link(models.Model):
     )
 
     require_verification = models.BooleanField(default=True)
+    # Anyone with the URL may open it: no email list and no verification code.
+    # Existing links stay restricted: the default is False.
+    open_access = models.BooleanField(default=False)
     # For a link to a single document. A room link follows its room's setting.
     require_nda = models.BooleanField(default=False)
     allow_download = models.BooleanField(default=True)
@@ -162,10 +165,23 @@ class Link(models.Model):
         return f"L-{self.ref} for {self.recipient}"
 
     def save(self, *args: Any, **kwargs: Any) -> None:
-        listed = self.entry_list
-        self.email = listed[0] if len(listed) == 1 and not is_domain(listed[0]) else ""
-        if "update_fields" in kwargs and "entries" in kwargs["update_fields"]:
-            kwargs["update_fields"] = [*kwargs["update_fields"], "email"]
+        if self.open_access:
+            self.entries = ""
+            self.email = ""
+            self.require_verification = False
+            listed: list[str] = []
+        else:
+            listed = self.entry_list
+            self.email = listed[0] if len(listed) == 1 and not is_domain(listed[0]) else ""
+        if "update_fields" in kwargs:
+            fields = list(kwargs["update_fields"])
+            if "entries" in fields or "open_access" in fields:
+                fields.extend(
+                    name
+                    for name in ("email", "entries", "require_verification")
+                    if name not in fields
+                )
+                kwargs["update_fields"] = fields
         super().save(*args, **kwargs)
 
     @property
@@ -181,6 +197,8 @@ class Link(models.Model):
     @property
     def recipient(self) -> str:
         """Who the link is for, as admins read it: "priya@northfield.example", or "fund.com"."""
+        if self.open_access:
+            return "Anyone with the link"
         return ", ".join(self.entry_list) or "nobody"
 
     @property
@@ -202,6 +220,10 @@ class Link(models.Model):
 
     def listed(self, email: str) -> bool:
         """Whether one of the link's entries admits this address, blocked or not."""
+        if self.open_access:
+            from snug.links.identity import is_anonymous
+
+            return is_anonymous(email)
         # Only a plain address is compared, so the domain checked is the one
         # mail is delivered to: "x@evil.example, y@fund.com" admits nobody.
         address = plain_address(email)

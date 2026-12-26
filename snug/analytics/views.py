@@ -7,6 +7,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from snug.analytics import charts, summary
+from snug.links.identity import label
 
 
 @never_cache
@@ -28,7 +29,7 @@ def people(request: HttpRequest) -> HttpResponse:
                     "strip": charts.strip(
                         read.seconds,
                         read.seen,
-                        f"{person.email}, {read.title}",
+                        f"{label(person.email)}, {read.title}",
                         video=read.video,
                         card=read.card,
                     ),

@@ -114,7 +114,8 @@ def authorise(
 
     session = sessions.lookup(request, link)
     # The session's address must still be admitted on every request, so
-    # blocking one person ends their access at once (issue #174).
+    # blocking one person ends their access at once (issue #174). An open
+    # link admits any anonymous session bound to it.
     if (
         session is None
         or not link.admits(session.email)

@@ -32,7 +32,7 @@
   <div class="rows activity-rows">
     {% for row in recent %}
     <div class="item">
-      <div class="who"><span class="email">{{ row.visit.email }}{% if row.visit.first %}<span class="new">New</span>{% endif %}</span></div>
+      <div class="who"><span class="email">{{ row.visit.email|viewer_name }}{% if row.visit.first %}<span class="new">New</span>{% endif %}</span></div>
       <div class="what"><a href="{% url 'documents:detail' token=row.visit.document.token %}">{{ row.visit.document.title }}</a>{% if row.visit.room_name %}<span class="note">in {{ row.visit.room_name }}</span>{% endif %}</div>
       <span class="r muted num">{{ row.time }}</span>
       <span class="r muted num">{{ row.visit.started_at|date:"j M, H:i" }}</span>

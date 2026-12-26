@@ -84,7 +84,7 @@ Write the test that proves the change, and confirm it fails for the reason you e
 
 - Follow docs/design.md section 3:
   - Geist and Geist Mono;
-  - the Negroni-derived tokens in `docs/design/snug.css`;
+  - the zinc and stone tokens in `snug/static/snug/css/snug.css`;
   - dark by default;
   - Phosphor icons, vendored from v2.0.8 into `snug/static/snug/icons/`;
   - server-rendered SVG charts.

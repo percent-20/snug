@@ -69,9 +69,10 @@ To get a summary of the week's reading every Monday morning, tick *Email me a su
 
 ## Sharing a document
 
-A link is usually for one person, but can be for several, or for everyone at a firm. On a document's page, choose *New link*, and fill in:
+A link can be open to anyone who has the URL, or restricted to named email addresses. On a document's page, choose *New link*, and fill in:
 
-- **Who it is for**: the email address of the person you are sending it to, or several separated by commas. A domain such as `northfield.com` lets anyone there open the link with their own address, so one link serves a fund's partners and anyone they forward it to inside the fund. Free email services such as gmail.com cannot be used as a domain, since anyone can have an address there; enter those addresses one by one. *Require email verification* is ticked to begin with, so each person must type a code Snug emails to their own address before they see anything. A link for more than one person, or for a domain, always needs it.
+- **Who can open this link**: *Anyone with the link* makes an open link. Anyone who has the URL can open it, with no email address and no code, even when email is not set up. *Restricted to specific emails* keeps the older behaviour.
+- **Who it is for**, on a restricted link: the email address of the person you are sending it to, or several separated by commas. A domain such as `northfield.com` lets anyone there open the link with their own address, so one link serves a fund's partners and anyone they forward it to inside the fund. Free email services such as gmail.com cannot be used as a domain, since anyone can have an address there; enter those addresses one by one. *Require email verification* is ticked to begin with, so each person must type a code Snug emails to their own address before they see anything. A link for more than one person, or for a domain, always needs it.
 - **Note for yourself**: who they are, such as "Partner at Northfield Capital". Only admins see it.
 - **Message for them**: optional. They see it in the email with the link, and in the *About this link* panel.
 - **Expires**: optional. The link stops working at the end of that day.
@@ -113,7 +114,7 @@ A room can require the NDA, or admit only visitors in the UK, for every link to 
 
 A link opens a page with your company's name and what has been shared. Beside it, the *About this link* panel shows your message, the document or room, whether downloads are allowed, when the link expires, and what you will see of their visit. The panel stays beside the content on the code, NDA, and room pages. In the reader and on a video's page, it opens from the *About this link* button at the top right.
 
-If the link requires a code, they type the email address it was sent to, and Snug emails them six digits.
+If the link is open, they press the button to open it. No email address is asked for. If the link is restricted and requires a code, they type the email address it was sent to, and Snug emails them six digits.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/screenshots/code-dark.png">

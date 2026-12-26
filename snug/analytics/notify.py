@@ -56,7 +56,9 @@ def first_open(request: HttpRequest, access: Access, document: Document) -> None
     code = geoip.country(client_ip(request) or "")
     origin = settings.CONFIG.origin
     company = company_name()
-    who = access.session.email
+    from snug.links.identity import label
+
+    who = label(access.session.email)
     context = {
         "company": company,
         "who": who,
