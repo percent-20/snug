@@ -1,9 +1,9 @@
-/* Snug's stylesheet. Started from docs/design/snug.css (front-end revision 2).
+/* Snug's stylesheet.
 
-   Two palettes. The admin is Snug's own and borrows from the Negroni brand:
-   Vermouth neutrals and text, Campari for action, Citrus and Campari for
-   reading intensity, PCB for "all good". The viewer belongs to the founder,
-   so it uses plain stone neutrals that any brand colour sits on.
+   Two palettes. The admin uses a quiet zinc scale with a single blue action
+   colour, so the interface reads as a modern data room rather than a branded
+   tool. The viewer belongs to the founder, so it uses plain stone neutrals
+   that any brand colour sits on.
 
    Light and dark come from light-dark() and color-scheme, so each token is
    written once. Every text pairing passes WCAG AA (checked by a test).
@@ -23,39 +23,39 @@
 :root {
     color-scheme: dark;
 
-    /* Admin neutrals, from Vermouth. light-dark() resolves by color-scheme, set below. */
-    --bg:            light-dark(#fdfbf9, #1A0B00);
-    --surface:       light-dark(#ffffff, #241307);
-    --tint:          light-dark(#f7efe8, #2e1b0d);
-    --border:        light-dark(#ece3db, #3a2516);
-    --border-strong: light-dark(#d8cabe, #553a26);
-    --text:          light-dark(#1A0B00, #f6e8dc);
-    --text-2:        light-dark(#6a5141, #d2b9a5);
-    --text-3:        light-dark(#7a6253, #ad927e);
+    /* Admin neutrals: zinc, so the page stays quiet in both themes. */
+    --bg:            light-dark(#f4f4f5, #09090b);
+    --surface:       light-dark(#ffffff, #18181b);
+    --tint:          light-dark(#e4e4e7, #27272a);
+    --border:        light-dark(#e4e4e7, #27272a);
+    --border-strong: light-dark(#d4d4d8, #3f3f46);
+    --text:          light-dark(#18181b, #fafafa);
+    --text-2:        light-dark(#3f3f46, #d4d4d8);
+    --text-3:        light-dark(#52525b, #a1a1aa);
 
     /* Action and state */
-    --link:      light-dark(#B24400, #FF8133);   /* Campari 500 / 200 */
-    --action:    #FF6200;                        /* Campari 300, both themes */
-    --on-action: #1A0B00;                        /* Vermouth 500: 6.4:1 */
-    --focus:     light-dark(#B24400, #FF8133);
-    --ok:        light-dark(#127D47, #1ABC6B);   /* PCB 400 / 200 */
-    --ok-tint:   light-dark(rgba(18,125,71,0.07), rgba(26,188,107,0.12));  /* pale enough for --ok to pass 4.5:1 over --bg */
-    --warn:      light-dark(#8a5a00, #FFAB1A);
-    --warn-tint: light-dark(rgba(255,171,26,0.16), rgba(255,171,26,0.12));
-    --danger:    light-dark(#a8322b, #f08a7e);
-    --danger-tint: light-dark(rgba(168,50,43,0.08), rgba(240,138,126,0.12));
+    --link:      light-dark(#1d4ed8, #93c5fd);
+    --action:    #1d4ed8;
+    --on-action: #ffffff;
+    --focus:     light-dark(#1d4ed8, #93c5fd);
+    --ok:        light-dark(#166534, #4ade80);
+    --ok-tint:   light-dark(rgba(22,101,52,0.08), rgba(74,222,128,0.12));
+    --warn:      light-dark(#854d0e, #facc15);
+    --warn-tint: light-dark(rgba(202,138,4,0.14), rgba(250,204,21,0.12));
+    --danger:    light-dark(#b91c1c, #fca5a5);
+    --danger-tint: light-dark(rgba(185,28,28,0.08), rgba(252,165,165,0.12));
 
-    /* Reading intensity: Citrus into Campari */
-    --heat-0: light-dark(#f1e8e0, #2e1b0d);
-    --heat-1: light-dark(#F9E1B8, #4d2c0e);
-    --heat-2: light-dark(#FFAB1A, #8f4a08);
-    --heat-3: light-dark(#FF6200, #d65a00);
-    --heat-4: light-dark(#B24400, #FF8133);
+    /* Reading intensity: pale zinc into blue */
+    --heat-0: light-dark(#e4e4e7, #27272a);
+    --heat-1: light-dark(#bfdbfe, #1e3a5f);
+    --heat-2: light-dark(#60a5fa, #1d4ed8);
+    --heat-3: light-dark(#2563eb, #3b82f6);
+    --heat-4: light-dark(#1e3a8a, #93c5fd);
 
-    /* Brand chrome, from the Negroni document template */
-    --chrome-1: #FF6200;  /* Campari 300 */
-    --chrome-2: #FFAB1A;  /* Citrus 300 */
-    --chrome-3: #169C59;  /* PCB 300 */
+    /* A single quiet bar across the top of admin pages. */
+    --chrome-1: #1d4ed8;
+    --chrome-2: #1d4ed8;
+    --chrome-3: #3f3f46;
 
     /* One radius rule: 8px for everything rectangular, 4px for small inline
        labels, 2px for document pages, full round only for the theme toggle. */
@@ -106,10 +106,10 @@ svg.icon { width: 1rem; height: 1rem; flex: none; }
 
 /* ---------- Admin chrome ---------- */
 .screen { min-height: 100dvh; background: var(--bg); color: var(--text); }
-.chrome { height: 4px; background: var(--chrome-1); border-bottom: 2px solid var(--chrome-2); box-sizing: content-box; }
+.chrome { height: 3px; background: var(--chrome-1); border-bottom: none; box-sizing: content-box; }
 /* Investors' pages: the same band, in the founder's colour. */
 .v-chrome { height: 4px; background: var(--brand); border-bottom: none; }
-.admin-header { max-width: 1160px; margin: 0 auto; padding: 1.25rem 2rem 0; }
+.admin-header { max-width: 1200px; margin: 0 auto; padding: 1.5rem 2.25rem 0; }
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; }
 .product { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; }
 .product .name { font-weight: 600; letter-spacing: -0.01em; }
@@ -123,12 +123,12 @@ nav.tabs a {
 nav.tabs a:hover { color: var(--text); }
 nav.tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--action); font-weight: 500; }
 
-main.admin { max-width: 1160px; margin: 0 auto; padding: 1.75rem 2rem 3.5rem; }
+main.admin { max-width: 1200px; margin: 0 auto; padding: 2.25rem 2.25rem 4rem; }
 .crumbs { font-size: 0.85rem; color: var(--text-3); margin-bottom: 0.4rem; }
 .crumbs a { color: var(--text-2); text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
 .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
-h1.page-title { overflow-wrap: anywhere; font-size: 2.1rem; font-weight: 300; letter-spacing: -0.025em; line-height: 1.15; }
+h1.page-title { overflow-wrap: anywhere; font-size: 2rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.2; }
 .page-meta { margin-top: 0.4rem; display: flex; gap: 1.25rem; flex-wrap: wrap; color: var(--text-2); font-size: 0.85rem; }
 .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
@@ -225,7 +225,7 @@ svg.bars { height: 64px; }
 .form { display: grid; gap: 1.25rem; }
 /* A button placed straight in a form is as wide as its label, not the form. */
 .form > .btn { justify-self: start; }
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.5rem; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
 .form.invite { max-width: 30rem; }
 /* Settings forms share one width, wide enough for the NDA text at a
    comfortable line length. */
@@ -290,6 +290,18 @@ label.check { display: grid; grid-template-columns: 1.1rem 1fr; gap: 0.65rem; fo
 .v .check input { accent-color: var(--brand); }
 .check .hint { display: block; font-size: 0.82rem; color: var(--text-3); }
 .choices { display: grid; gap: 0.85rem; }
+.access-choice { border: 0; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.access-choice legend { font-size: 0.875rem; font-weight: 500; margin-bottom: 0.15rem; }
+.choice-card {
+    display: grid; grid-template-columns: 1.1rem 1fr; gap: 0.75rem; align-items: start;
+    padding: 0.9rem 1rem; border: 1px solid var(--border-strong); border-radius: var(--r);
+    background: var(--bg); cursor: pointer;
+}
+.choice-card:has(input:checked) { border-color: var(--action); background: var(--tint); }
+.choice-card input { margin-top: 0.25rem; accent-color: var(--action); }
+.choice-card strong { display: block; font-weight: 500; }
+.choice-card .hint { display: block; font-size: 0.82rem; color: var(--text-3); margin-top: 0.2rem; }
+.link-form:has(#access-open:checked) .restricted-only { display: none; }
 .form-foot { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 1.25rem; }
 .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .link-out {
@@ -346,7 +358,7 @@ input[type="password"]::placeholder { color: var(--text-2); opacity: 1; letter-s
 .side-note h2 { font-size: 1rem; font-weight: 500; color: var(--text); margin-bottom: 0.75rem; }
 
 /* ---------- Admin footer ---------- */
-footer.admin-foot { max-width: 1160px; margin: 0 auto; padding: 0 2rem 2rem; font-size: 0.8rem; color: var(--text-3); }
+footer.admin-foot { max-width: 1200px; margin: 0 auto; padding: 0 2.25rem 2.5rem; font-size: 0.8rem; color: var(--text-3); }
 footer.admin-foot .rule { height: 2px; background: var(--chrome-3); margin-bottom: 0.9rem; width: 3rem; }
 footer.admin-foot .row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 footer.admin-foot a { color: var(--text-3); }
@@ -357,7 +369,7 @@ footer.admin-foot .github-mark { width: 0.95rem; height: 0.95rem; opacity: 0.6; 
 footer.admin-foot .source-link:hover .github-mark { opacity: 0.9; }
 
 /* ---------- Viewer ---------- */
-.v-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1080px; margin: 0 auto; padding: 1.25rem 1.5rem; }
+.v-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.75rem; }
 .founder-logo { display: flex; align-items: center; gap: 0.6rem; min-width: 0; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
 .founder-logo svg { width: 1.7rem; height: 1.7rem; }
 .founder-logo .mark { fill: var(--brand); }
@@ -367,9 +379,9 @@ footer.admin-foot .source-link:hover .github-mark { opacity: 0.9; }
 .founder-logo-image { display: block; width: auto; height: auto; max-height: 3rem; max-width: min(16rem, 55vw); padding: 0.35rem 0.5rem; margin: -0.35rem 0.25rem -0.35rem -0.5rem; border-radius: var(--r-sm); background: light-dark(transparent, #fafaf9); }
 .v-head .doc { font-size: 0.875rem; color: var(--text-2); }
 .v-tools { display: flex; align-items: center; gap: 1rem; }
-.v-main { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 3rem; }
-.gate-grid { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 22rem); justify-content: space-between; gap: 3rem; margin-top: 3rem; }
-.gate h1 { text-wrap: balance; font-size: 1.65rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.6rem; }
+.v-main { max-width: 1120px; margin: 0 auto; padding: 0 1.75rem 3.5rem; }
+.gate-grid { display: grid; grid-template-columns: minmax(0, 32rem) minmax(0, 24rem); justify-content: space-between; gap: 3.5rem; margin-top: 3.25rem; }
+.gate h1 { text-wrap: balance; font-size: 1.85rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; margin-bottom: 0.75rem; }
 .gate h1 strong { font-weight: 600; }
 .gate .lede { color: var(--text-2); margin-bottom: 1.75rem; }
 /* A spreadsheet's card, and its admin page: the sheets, then the download. */
@@ -451,8 +463,8 @@ input.code-field { font-family: var(--mono); letter-spacing: 0.15em; }
 .room-folder .icon { width: 1.25rem; height: 1.25rem; flex: none; color: var(--text-2); }
 .room-folder .count { margin-left: auto; font-size: 0.85rem; font-weight: 400; color: var(--text-3); }
 .room-documents.in-folder li { padding-left: 1.75rem; }
-.room-documents { list-style: none; border-top: 1px solid var(--border); }
-.room-documents li { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+.room-documents { list-style: none; display: grid; gap: 0.65rem; }
+.room-documents li { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .room-documents a { color: var(--text); font-weight: 500; text-decoration: none; }
 .room-documents a:hover { text-decoration: underline; }
 .room-documents .meta { color: var(--text-3); font-size: 0.85rem; }
@@ -519,8 +531,8 @@ input.code-field { font-family: var(--mono); letter-spacing: 0.15em; }
 
 /* ---------- Brand lockup: a square Campari tile, as the Negroni site does it ---------- */
 .brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--text); text-decoration: none; }
-.brand-tile { width: 2.5rem; height: 2.5rem; display: block; flex: none; color: #FFE2CE; }
-.brand-tile .tile { fill: #FF6200; }
+.brand-tile { width: 2.5rem; height: 2.5rem; display: block; flex: none; color: #eff6ff; }
+.brand-tile .tile { fill: #1d4ed8; }
 
 /* ---------- Theme toggle: dark, light, auto ---------- */
 .theme-toggle {

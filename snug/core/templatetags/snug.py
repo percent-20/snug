@@ -19,6 +19,14 @@ def _read(relative: str) -> str:
     return (_STATIC / relative).read_text(encoding="utf-8").strip()
 
 
+@register.filter
+def viewer_name(email: str) -> str:
+    """An investor's address, or Anonymous visitor for an open-link visit."""
+    from snug.links.identity import label
+
+    return label(email or "")
+
+
 @register.simple_tag
 def icon(name: str, extra_class: str = "") -> SafeString:
     """A Phosphor icon (or the GitHub mark), inline, coloured by the surrounding text."""

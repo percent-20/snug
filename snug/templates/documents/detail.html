@@ -50,7 +50,7 @@
     </div>
     {% for row in reading.rows %}
     <div class="row">
-      <div class="cell who"><span class="email">{{ row.email }}</span>{% if row.note %}<span class="note">{{ row.note }}</span>{% endif %}</div>
+      <div class="cell who"><span class="email">{{ row.email|viewer_name }}</span>{% if row.note %}<span class="note">{{ row.note }}</span>{% endif %}</div>
       <div class="cell strip-cell">{{ row.strip }}</div>
       <div class="cell r first">{{ row.visits }}<span class="visually-hidden"> visit{{ row.visits|pluralize }}</span></div>
       <div class="cell r">{{ row.total }}</div>

@@ -88,9 +88,14 @@ def test_an_old_address_that_is_not_plain_admits_nobody(
     assert link.entries == "" and link.email == ""
     assert not new.get_model("links", "LinkPerson").objects.exists()
 
+    # The live model includes later columns, so finish migrating before using it.
+    latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
+    MigrationExecutor(connection).migrate(latest)
     from snug.links.models import Link
 
-    assert not Link.objects.get().admits("x@fund.example")
+    link_now = Link.objects.get()
+    assert not link_now.open_access
+    assert not link_now.admits("x@fund.example")
 
 
 def test_a_plain_old_address_keeps_its_email(before_entries: MigrationExecutor) -> None:

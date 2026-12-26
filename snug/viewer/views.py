@@ -34,6 +34,7 @@ from snug.core.models import SiteSettings, company_name
 from snug.documents import storage
 from snug.documents.models import PART_SECONDS, DocumentVersion
 from snug.documents.storage import RENDER_WIDTHS
+from snug.links.identity import new_anonymous, watermark
 from snug.links.models import Link, LinkPerson, plain_address
 from snug.nda import terms
 from snug.rendering import pages as rendering
@@ -396,7 +397,7 @@ def _video_player(
         )
     urls = _Urls(access, token)
     today = timezone.localdate()
-    shared = f"Shared with {access.session.email}"
+    shared = f"Shared with {watermark(access.session.email)}"
     width, height = version.page_sizes[0] if version.page_sizes else (16, 9)
     context.update(
         version=version,
@@ -503,7 +504,7 @@ def page_image(
             page,
             width,
             link=access.link,
-            email=access.session.email,
+            email=watermark(access.session.email),
             day=timezone.localdate(),
         )
     except (WorkerError, OSError):  # OSError: its PDF has gone, as after a restore
@@ -651,7 +652,7 @@ def download(request: HttpRequest, access: Access, token: str) -> HttpResponseBa
         )
     today = timezone.localdate()
     stamp = {
-        "email": access.session.email,
+        "email": watermark(access.session.email),
         "date": f"{today.day} {today:%b %Y}",
         "ref": access.link.ref,
     }
@@ -842,6 +843,11 @@ def open_link(request: HttpRequest, link: Link, token: str) -> HttpResponse:
         return response
     if not ratelimit.allow(limits.OPEN_PER_IP, _ip(request)):
         return _gate_page(request, link, token, error=TOO_MANY, status=429)
+    if link.open_access:
+        identity = new_anonymous()
+        sessions.begin(request, response, link, email=identity, verified=False)
+        _audit(request, "viewer.opened", link, identity)
+        return response
     # Only a link for one address may skip verification (snug.links.service),
     # so this is who it was sent to.
     if not link.email:

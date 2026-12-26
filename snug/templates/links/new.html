@@ -4,18 +4,23 @@
 {% block scripts %}{{ block.super }}{% load static %}<script src="{% static 'snug/js/nda-first.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="crumbs"><a href="{{ target.section_url }}">{{ target.section }}</a> / <a href="{{ target.url }}">{{ target.title }}</a> / New link</div>
-<div class="title-row"><div><h1 class="page-title">New link</h1><div class="page-meta">One link for one person, for {{ target.title }}.</div></div></div>
+<div class="title-row"><div><h1 class="page-title">New link</h1><div class="page-meta">Share {{ target.title }} with an open link, or restrict it to named email addresses.</div></div></div>
 <div class="split">
-  <form class="panel form" method="post" action="{{ target.action }}" novalidate>
+  <form class="panel form link-form" method="post" action="{{ target.action }}" novalidate>
     {% csrf_token %}
     {% include "snug/partials/form_error.html" %}
-    <div class="field"><label for="email">Who it is for</label><input id="email" name="email" type="text" autocomplete="off" required value="{{ values.email|default:'' }}" autofocus{% if who_error %} aria-invalid="true" aria-describedby="email-error"{% endif %}>{% if who_error %}<div class="error" id="email-error" role="alert">{% icon "warning-circle" %}{{ who_error }}</div>{% else %}<div class="hint">An email address, or several separated by commas. A domain such as northfield.com lets anyone there open it with their own address.</div>{% endif %}</div>
+    <fieldset class="access-choice">
+      <legend>Who can open this link</legend>
+      <label class="choice-card"><input id="access-open" type="radio" name="access" value="open"{% if values.access == "open" %} checked{% endif %}><span><strong>Anyone with the link</strong><span class="hint">Open. Anyone who has the URL can open it, with no email address and no code. Works even when email is not set up.</span></span></label>
+      <label class="choice-card"><input id="access-restricted" type="radio" name="access" value="restricted"{% if values.access != "open" %} checked{% endif %}><span><strong>Restricted to specific emails</strong><span class="hint">Only the people or domains you list. Email verification can still be required.</span></span></label>
+    </fieldset>
+    <div class="field restricted-only"><label for="email">Who it is for</label><input id="email" name="email" type="text" autocomplete="off" value="{{ values.email|default:'' }}" autofocus{% if who_error %} aria-invalid="true" aria-describedby="email-error"{% endif %}>{% if who_error %}<div class="error" id="email-error" role="alert">{% icon "warning-circle" %}{{ who_error }}</div>{% else %}<div class="hint">An email address, or several separated by commas. A domain such as northfield.com lets anyone there open it with their own address.</div>{% endif %}</div>
     <div class="field"><label for="note">Note for yourself</label><input id="note" name="note" type="text" maxlength="200" value="{{ values.note|default:'' }}"><div class="hint">Only admins see this, for example "Partner at Northfield Capital".</div></div>
     <div class="field"><label for="message">Message for them</label><textarea id="message" name="message" rows="4" maxlength="1000">{{ values.message|default:'' }}</textarea><div class="hint">Optional, and plain text. They see it before they open {% if for_room %}the room{% else %}the document{% endif %}, and in the email with the link.</div></div>
     <div class="field"><label for="expires">Expires</label><input id="expires" name="expires" type="date" value="{{ values.expires|default:'' }}"><div class="hint">Leave empty for no expiry. You can revoke the link at any time.</div></div>
     <div class="field"><span class="label">Options</span>
       <div class="choices">
-        <label class="check"><input type="checkbox" name="require_verification"{% if values.require_verification %} checked{% endif %}><span>Require email verification<span class="hint">Recommended, and needed for more than one person or a domain. A forwarded link is then useless to anyone it is not for.</span></span></label>
+        <label class="check restricted-only"><input type="checkbox" name="require_verification"{% if values.require_verification %} checked{% endif %}><span>Require email verification<span class="hint">Recommended, and needed for more than one person or a domain. A forwarded link is then useless to anyone it is not for.</span></span></label>
         {% if not for_room %}<label class="check"><input id="require-nda" type="checkbox" name="require_nda"{% if values.require_nda %} checked{% endif %}><span>Ask for the NDA first<span class="hint">{% if nda %}They accept version {{ nda.number }} before they see the document.{% else %}There is no NDA yet. Write it below; any room or link that asks for the NDA will use it. You can change it in Settings.{% endif %}</span></span></label>
         {% if not nda %}<div class="field nda-first" data-nda-for="require-nda"><label for="nda-text">The NDA</label><textarea id="nda-text" name="nda_text" rows="8"{% if nda_error %} aria-invalid="true" aria-describedby="nda-text-error"{% endif %}>{{ values.nda_text|default:'' }}</textarea>{% if nda_error %}<div class="error" id="nda-text-error" role="alert">{% icon "warning-circle" %}{{ nda_error }}</div>{% else %}<div class="hint">Used only if you ask for the NDA.</div>{% endif %}</div>{% endif %}{% endif %}
         {% if not for_room %}<label class="check"><input type="checkbox" name="uk_only"{% if values.uk_only %} checked{% endif %}><span>Only from the UK<span class="hint">Opens only for visitors in the UK, Jersey, Guernsey, and the Isle of Man, by their internet address. A VPN can get round it. {% include "snug/partials/db_ip.html" %}</span></span></label>{% endif %}
@@ -23,7 +28,7 @@
       </div></div>
     <div class="form-foot">
       <button class="btn" type="submit" name="action" value="copy">Create and copy</button>
-      {% if email_enabled %}<button class="btn btn-primary" type="submit" name="action" value="email">Create and email</button>{% endif %}
+      {% if email_enabled %}<button class="btn btn-primary restricted-only" type="submit" name="action" value="email">Create and email</button>{% endif %}
     </div>
   </form>
   <div class="side-note">

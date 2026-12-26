@@ -209,19 +209,28 @@ def _new_link(
         "for_room": room is not None,
         "nda": nda_terms.current(),
         "email_enabled": mail.enabled(),
-        "values": {"require_verification": True, "allow_download": True},
+        "values": {
+            "access": "restricted",
+            "require_verification": True,
+            "allow_download": True,
+        },
         # What a download is, which depends on what is shared.
         "download_kind": _download_kind(document, room),
     }
     if request.method == "GET":
         return render(request, "links/new.html", context)
 
+    access = request.POST.get("access", "restricted")
+    open_access = access == "open"
     who = request.POST.get("email", "")
-    entries, who_error = parse_entries(who)
+    entries, who_error = ([], "") if open_access else parse_entries(who)
     note = " ".join(request.POST.get("note", "").split())[:200]
     message = request.POST.get("message", "").strip()
     expires_at, expiry_error = _parse_expiry(request.POST.get("expires", "").strip())
-    require_verification = request.POST.get("require_verification") == "on"
+    posted_verification = request.POST.get("require_verification") == "on"
+    # An open link never uses a code. Keep the recommended tick in the form so
+    # switching back to restricted after an error does not silently drop it.
+    require_verification = (not open_access) and posted_verification
     require_nda = document is not None and request.POST.get("require_nda") == "on"
     allow_download = request.POST.get("allow_download") == "on"
     uk_only = document is not None and request.POST.get("uk_only") == "on"
@@ -229,11 +238,12 @@ def _new_link(
     nda_text = request.POST.get("nda_text", "")
     write_nda = require_nda and nda_terms.current() is None
     values = {
+        "access": "open" if open_access else "restricted",
         "email": who[:2000],
         "note": note,
         "message": message[: MAX_MESSAGE * 2],
         "expires": request.POST.get("expires", ""),
-        "require_verification": require_verification,
+        "require_verification": True if open_access else require_verification,
         "allow_download": allow_download,
         "uk_only": uk_only,
         "require_nda": require_nda,
@@ -245,8 +255,10 @@ def _new_link(
         error = "Keep the message to 1,000 characters or fewer."
     if who_error:
         context["who_error"] = who_error
-    elif (len(entries) > 1 or any(is_domain(entry) for entry in entries)) and not (
-        require_verification
+    elif (
+        not open_access
+        and (len(entries) > 1 or any(is_domain(entry) for entry in entries))
+        and not require_verification
     ):
         error = (
             "A link for more than one person, or for a domain, needs email verification, "
@@ -276,6 +288,7 @@ def _new_link(
             require_nda=require_nda,
             allow_download=allow_download,
             uk_only=uk_only,
+            open_access=open_access,
             created_by=_admin(request),
         )
     except service.NoFreeReferenceError:
@@ -288,6 +301,7 @@ def _new_link(
         "link.created",
         issued.link,
         verification=issued.link.require_verification,
+        open_access=issued.link.open_access,
         download=issued.link.allow_download,
         uk_only=issued.link.uk_only,
         expires=issued.link.expires_at.isoformat() if issued.link.expires_at else None,
@@ -364,7 +378,12 @@ def link_list(request: HttpRequest) -> HttpResponse:
 def _confirm(request: HttpRequest, ref: str, action: str) -> tuple[Link, HttpResponse | None]:
     link = get_object_or_404(Link.objects.select_related("document", "room"), ref=ref)
     if request.method == "GET":
-        context = {"tab": "links", "link": link, "action": action, "email_enabled": mail.enabled()}
+        context = {
+            "tab": "links",
+            "link": link,
+            "action": action,
+            "email_enabled": mail.enabled() and bool(link.addresses),
+        }
         return link, render(request, "links/confirm.html", context)
     return link, None
 
@@ -392,6 +411,9 @@ def link_reissue(request: HttpRequest, ref: str) -> HttpResponse:
         return page
     if link.is_revoked():
         return redirect(link.target_url())
+    # An open link has nobody to email. Refuse before replacing the token.
+    if request.POST.get("action") == "email" and not link.addresses:
+        return redirect("links:reissue", ref=link.ref)
     issued = service.reissue(link)
     _audit(request, "link.reissued", link)
     wanted = request.POST.get("action") == "email" and mail.enabled()

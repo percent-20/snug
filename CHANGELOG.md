@@ -4,6 +4,14 @@ All notable changes to Snug are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+
+- Open share links: a link can be for anyone with the URL, with no email address and no verification code. Restricted links, limited to named addresses or a domain, stay available as an explicit choice. Open links work when email is not set up, still honour the NDA, expiry, UK-only mode, and revocation, and appear in analytics as anonymous visits.
+
+### Changed
+
+- The admin and viewer interfaces use a quieter zinc and stone layout, with clearer link-creation choices and room documents shown as cards.
+
 ## [1.4.0] - 2026-11-24
 
 Links for a whole firm: one link for several people or everyone at an email domain, each reading under their own address, and blocking one person on a link. Also, changing the backup bucket or key on a running server, and a new setup link for an admin stuck resetting.

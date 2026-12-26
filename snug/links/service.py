@@ -58,14 +58,18 @@ def create(
     require_nda: bool = False,
     allow_download: bool,
     uk_only: bool = False,
+    open_access: bool = False,
     created_by: Admin | None,
 ) -> Issued:
     if (document is None) == (room is None):
         raise ValueError("A link shares one document or one room.")
     listed = [entry.strip().casefold() for entry in (entries or [email]) if entry.strip()]
-    if not listed:
+    if open_access:
+        listed = []
+        require_verification = False
+    elif not listed:
         raise ValueError("A link is for at least one address or domain.")
-    if (len(listed) > 1 or is_domain(listed[0])) and not require_verification:
+    elif (len(listed) > 1 or is_domain(listed[0])) and not require_verification:
         # Without a code, Snug could not tell who on the list is reading.
         raise ValueError("Only a link for one address can skip verification.")
     for _ in range(REF_ATTEMPTS):
@@ -81,6 +85,7 @@ def create(
             require_nda=require_nda and room is None,
             allow_download=allow_download,
             uk_only=uk_only and room is None,
+            open_access=open_access,
             created_by=created_by,
         )
         token = link.set_new_token()
