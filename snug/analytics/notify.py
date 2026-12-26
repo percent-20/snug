@@ -19,6 +19,7 @@ from snug.core import countries, geoip, mail
 from snug.core.client import client_ip
 from snug.core.models import company_name
 from snug.documents.models import Document
+from snug.links.identity import label
 from snug.links.models import Link, LinkPerson
 from snug.viewer.access import Access
 
@@ -56,8 +57,6 @@ def first_open(request: HttpRequest, access: Access, document: Document) -> None
     code = geoip.country(client_ip(request) or "")
     origin = settings.CONFIG.origin
     company = company_name()
-    from snug.links.identity import label
-
     who = label(access.session.email)
     context = {
         "company": company,
@@ -68,7 +67,7 @@ def first_open(request: HttpRequest, access: Access, document: Document) -> None
         "when": _when(timezone.now()),
         "where": countries.name(code) if code else "",
         "ref": access.link.label,
-        "person_url": f"{origin}/admin/people/#{summary.anchor(who)}",
+        "person_url": f"{origin}/admin/people/#{summary.anchor(access.session.email)}",
         "settings_url": f"{origin}/admin/settings/#notifications",
     }
     subject = f"{company or 'Snug'}: {who} opened {document.title}"

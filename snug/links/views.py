@@ -227,7 +227,10 @@ def _new_link(
     note = " ".join(request.POST.get("note", "").split())[:200]
     message = request.POST.get("message", "").strip()
     expires_at, expiry_error = _parse_expiry(request.POST.get("expires", "").strip())
-    require_verification = (not open_access) and request.POST.get("require_verification") == "on"
+    posted_verification = request.POST.get("require_verification") == "on"
+    # An open link never uses a code. Keep the recommended tick in the form so
+    # switching back to restricted after an error does not silently drop it.
+    require_verification = (not open_access) and posted_verification
     require_nda = document is not None and request.POST.get("require_nda") == "on"
     allow_download = request.POST.get("allow_download") == "on"
     uk_only = document is not None and request.POST.get("uk_only") == "on"
@@ -240,7 +243,7 @@ def _new_link(
         "note": note,
         "message": message[: MAX_MESSAGE * 2],
         "expires": request.POST.get("expires", ""),
-        "require_verification": require_verification,
+        "require_verification": True if open_access else require_verification,
         "allow_download": allow_download,
         "uk_only": uk_only,
         "require_nda": require_nda,
@@ -375,7 +378,12 @@ def link_list(request: HttpRequest) -> HttpResponse:
 def _confirm(request: HttpRequest, ref: str, action: str) -> tuple[Link, HttpResponse | None]:
     link = get_object_or_404(Link.objects.select_related("document", "room"), ref=ref)
     if request.method == "GET":
-        context = {"tab": "links", "link": link, "action": action, "email_enabled": mail.enabled()}
+        context = {
+            "tab": "links",
+            "link": link,
+            "action": action,
+            "email_enabled": mail.enabled() and bool(link.addresses),
+        }
         return link, render(request, "links/confirm.html", context)
     return link, None
 
@@ -403,6 +411,9 @@ def link_reissue(request: HttpRequest, ref: str) -> HttpResponse:
         return page
     if link.is_revoked():
         return redirect(link.target_url())
+    # An open link has nobody to email. Refuse before replacing the token.
+    if request.POST.get("action") == "email" and not link.addresses:
+        return redirect("links:reissue", ref=link.ref)
     issued = service.reissue(link)
     _audit(request, "link.reissued", link)
     wanted = request.POST.get("action") == "email" and mail.enabled()

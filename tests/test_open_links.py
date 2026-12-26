@@ -12,6 +12,7 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
+from snug.analytics import summary
 from snug.analytics.models import Visit
 from snug.audit.models import AuditEvent
 from snug.documents import ingest
@@ -267,3 +268,57 @@ def test_an_open_link_visit_is_logged_as_anonymous(
     assert "Anonymous visitor" in audit or "viewer.document_viewed" in audit
     assert AuditEvent.objects.filter(action="viewer.document_viewed").exists()
     assert AuditEvent.objects.filter(action="viewer.opened").exists()
+
+
+def test_an_open_link_form_error_keeps_verification_ticked_for_restricted_links(
+    admin_browser: Client, document: Document
+) -> None:
+    response = admin_browser.post(
+        f"/admin/links/for/{document.token}",
+        {"access": "open", "expires": "not-a-date", "allow_download": "on"},
+        secure=True,
+    )
+    assert response.status_code == 400
+    page = response.content.decode()
+    assert 'name="require_verification" checked' in page
+    assert not Link.objects.exists()
+
+
+def test_reissuing_an_open_link_does_not_offer_email(
+    admin_browser: Client, document: Document, email_on: None
+) -> None:
+    create_open(admin_browser, f"/admin/links/for/{document.token}")
+    issued_url(admin_browser)
+    link = Link.objects.get()
+    page = admin_browser.get(f"/admin/links/{link.ref}/reissue", secure=True).content.decode()
+    assert "New link to copy" in page
+    assert "New link by email" not in page
+    before = link.token_hash
+    refused = admin_browser.post(
+        f"/admin/links/{link.ref}/reissue", {"action": "email"}, secure=True
+    )
+    assert refused.status_code == 302
+    link.refresh_from_db()
+    assert link.token_hash == before
+
+
+@pytest.mark.usefixtures("email_on")
+def test_an_open_link_first_open_email_links_to_that_visitor(
+    admin_browser: Client, document: Document, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from django.core import mail as django_mail
+
+    from snug.accounts.models import Admin
+    from snug.core import mail
+
+    monkeypatch.setattr(mail, "in_background", lambda task: task())
+    Admin.objects.filter(email="ruth@fernlea.example").update(notify_first_open=True)
+    create_open(admin_browser, f"/admin/links/for/{document.token}")
+    token = token_of(issued_url(admin_browser))
+    visitor = open_as_visitor(token)
+    assert visitor.get(f"/v/{token}", secure=True).status_code == 200
+    visit = Visit.objects.get()
+    message = next(m for m in django_mail.outbox if "opened" in m.subject)
+    assert "Anonymous visitor" in message.subject
+    assert f"/admin/people/#{summary.anchor(visit.email)}" in message.body
+    assert f"/admin/people/#{summary.anchor('Anonymous visitor')}" not in message.body
